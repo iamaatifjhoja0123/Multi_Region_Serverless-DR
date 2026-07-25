@@ -1,0 +1,39 @@
+{
+  "description": "Simulate Primary Region Outage to Trigger DR Failover",
+  "targets": {
+    "PrimaryLambdaRole": {
+      "resourceType": "aws:iam:role",
+      "resourceArns": [
+        "arn:aws:iam::ACCOUNT_ID:role/serverless-dr-prod-primary-api-execution-role"
+      ],
+      "selectionMode": "ALL"
+    }
+  },
+  "actions": {
+    "InjectDynamoDBErrors": {
+      "actionId": "aws:fis:inject-api-internal-error",
+      "description": "Forces 100% Internal Errors when Primary Lambda tries to access DynamoDB",
+      "parameters": {
+        "service": "dynamodb",
+        "operations": "PutItem,GetItem",
+        "percentage": "100",
+        "duration": "PT5M" 
+      },
+      "targets": {
+        "Roles": "PrimaryLambdaRole"
+      }
+    }
+  },
+  "stopConditions": [
+    {
+      "source": "aws:cloudwatch:alarm",
+      "value": "arn:aws:cloudwatch:us-east-1:ACCOUNT_ID:alarm:FIS-Safety-Stop-Alarm"
+    }
+  ],
+  "roleArn": "arn:aws:iam::ACCOUNT_ID:role/FIS-Execution-Role",
+  "tags": {
+    "Project": "serverless-dr",
+    "Environment": "prod",
+    "Purpose": "ChaosTesting"
+  }
+}

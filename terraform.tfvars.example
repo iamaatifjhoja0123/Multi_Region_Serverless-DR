@@ -1,0 +1,10 @@
+environment       = "prod"
+project_name      = "serverless-dr"
+
+# Region Strategy
+primary_region    = "us-east-1"
+secondary_region  = "eu-west-1"
+
+# DNS Settings
+domain_name       = "example.com"
+api_subdomain     = "api.example.com"
